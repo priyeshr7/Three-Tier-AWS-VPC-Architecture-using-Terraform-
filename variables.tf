@@ -27,13 +27,13 @@ variable "vpc_azs" {
 variable "vpc_public_subnets" {
   description = "List of public subnet CIDR ranges"
   type        = list(string)
-  default     = ["10.0.11.0/24", "10.0.12.0/24", "10.0.13.0/24"]
+  default     = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
 }
 
 variable "vpc_private_subnets" {
   description = "List of private subnet CIDR ranges"
   type        = list(string)
-  default     = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
+  default     = ["10.0.11.0/24", "10.0.12.0/24", "10.0.13.0/24"]
 }
 
 variable "vpc_database_subnets" {
@@ -46,13 +46,6 @@ variable "vpc_tags" {
   description = "Tags to apply to vpc peering for api x data vpc"
   type        = map(string)
   default     = { "Name" = "demo-vpc", "created-by" = "terraform" }
-}
-
-# target group ARNs attached to the ASG
-variable "target_group_arns" {
-  description = "Target group ARNs attached to the Auto Scaling Group"
-  type        = list(string)
-  default     = []
 }
 
 # ASG variables 
@@ -100,15 +93,15 @@ variable "asg_desired_capacity" {
 }
 
 variable "asg_wait_for_capacity_timeout" {
-  description = "Auto scaling wait for capacity timeout"
-  type        = number
-  default     = 0
+  description = "Maximum duration to wait for healthy instances"
+  type        = string
+  default     = "15m"
 }
 
 variable "asg_health_check_type" {
   description = "Auto scaling health check type"
   type        = string
-  default     = "EC2"
+  default     = "ELB"
 }
 
 variable "asg_launch_template_name" {
@@ -130,9 +123,9 @@ variable "asg_update_default_version" {
 }
 
 variable "asg_image_id" {
-  description = "Auto scaling group image id"
+  description = "Optional Amazon Linux 2023 AMI override. Null selects the regional x86_64 image."
   type        = string
-  default     = "ami-026b57f3c383c2eec"
+  default     = null
 }
 
 variable "asg_instance_type" {
@@ -222,7 +215,7 @@ variable "alb_sg_name" {
 
 variable "alb_sg_ingress_cidr_blocks" {
   description = "Application load balancer cidr blocks"
-  type        = list(any)
+  type        = list(string)
   default     = ["0.0.0.0/0"]
 }
 
@@ -236,12 +229,6 @@ variable "alb_sg_tags" {
   description = "Application load balancer security group tags"
   type        = map(string)
   default     = { "Name" = "demo-alb-sg", "created-by" = "terraform" }
-}
-
-variable "alb_description" {
-  description = "Application load balancer description"
-  type        = string
-  default     = "demo-alb"
 }
 
 variable "alb_name" {
@@ -308,25 +295,25 @@ variable "rds_mysql_engine" {
 variable "rds_engine_version" {
   description = "Relational database service mysql engine version"
   type        = string
-  default     = "8.0.27"
+  default     = "8.4"
 }
 
 variable "rds_family" {
   description = "Relational database service family"
   type        = string
-  default     = "mysql8.0"
+  default     = "mysql8.4"
 }
 
 variable "rds_major_engine_version" {
   description = "Relational database service major engine version"
   type        = string
-  default     = "8.0"
+  default     = "8.4"
 }
 
 variable "rds_instance_class" {
   description = "Relational database service instance class"
   type        = string
-  default     = "db.t2.small"
+  default     = "db.t3.micro"
 }
 
 variable "rds_allocated_storage" {
@@ -379,8 +366,8 @@ variable "rds_backup_window" {
 
 variable "rds_enabled_cloudwatch_logs_exports" {
   description = "Relational database service enabled cloudwatch log exports"
-  type        = list(any)
-  default     = ["general"]
+  type        = list(string)
+  default     = ["error"]
 }
 
 variable "rds_create_cloudwatch_log_group" {

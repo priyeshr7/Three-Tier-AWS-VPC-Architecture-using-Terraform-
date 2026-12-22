@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+
+dnf install -y httpd php8.3 php8.3-fpm
+sed -i 's/^Listen 80$/Listen ${http_port}/' /etc/httpd/conf/httpd.conf
+
+# Keep instance health independent of temporary database outages.
+cat > /var/www/html/health.php <<'PHP'
+<?php echo "OK\n";
+PHP
+
+cat > /var/www/html/index.php <<'PHP'
+<!doctype html>
+<title>Three-tier AWS demo</title>
+<h1>Three-tier AWS demo</h1>
+<p>Apache and PHP are running.</p>
+<?php
+$socket = @fsockopen('${db_host}', ${db_port}, $errno, $error, 2);
+echo $socket ? '<p>Database port reachable.</p>' : '<p>Database port unreachable.</p>';
+if ($socket) {
+    fclose($socket);
+}
+PHP
+
+systemctl enable --now php-fpm httpd

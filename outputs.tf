@@ -663,7 +663,7 @@ output "db_instance_hosted_zone_id" {
 }
 output "db_instance_id" {
   description = "The RDS instance ID"
-  value       = module.rds.db_instance_id
+  value       = module.rds.db_instance_identifier
 }
 output "db_instance_resource_id" {
   description = "The RDS Resource ID of this instance"
@@ -682,10 +682,9 @@ output "db_instance_username" {
   value       = module.rds.db_instance_username
   sensitive   = true
 }
-output "db_instance_password" {
-  description = "The database password (this password may be old, because Terraform doesn't track it after initial creation)"
-  value       = module.rds.db_instance_password
-  sensitive   = true
+output "db_master_secret_arn" {
+  description = "ARN of the RDS-managed master credential in Secrets Manager"
+  value       = module.rds.db_instance_master_user_secret_arn
 }
 output "db_instance_port" {
   description = "The database port"
@@ -693,11 +692,11 @@ output "db_instance_port" {
 }
 output "db_subnet_group_id" {
   description = "The db subnet group name"
-  value       = module.rds.db_subnet_group_id
+  value       = module.vpc.database_subnet_group
 }
 output "db_subnet_group_arn" {
   description = "The ARN of the db subnet group"
-  value       = module.rds.db_subnet_group_arn
+  value       = data.aws_db_subnet_group.database.arn
 }
 output "db_parameter_group_id" {
   description = "The db parameter group id"
